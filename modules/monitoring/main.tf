@@ -138,7 +138,7 @@ resource "azurerm_application_insights_workbook" "observability" {
 resource "azurerm_monitor_action_group" "ops" {
   name                = "${var.name_prefix}-ops"
   resource_group_name = var.resource_group_name
-  short_name          = "app-ops"
+  short_name          = substr("${var.name_prefix}-ops", 0, 12)
 
   arm_role_receiver {
     name                    = "subscription-owners"
