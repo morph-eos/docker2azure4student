@@ -22,6 +22,98 @@ variable "communication_service_id" {
   default     = ""
 }
 
+variable "communication_enabled" {
+  description = "Create and manage Azure Communication Services for e-mail (the communication service, the e-mail service, the sender domain and their association). An existing set with the names <prefix>-cs and <prefix>-ms is adopted into the state instead of being created again. Normally set through the COMMUNICATION_ENABLED repository variable (TF_VAR_communication_enabled)."
+  type        = bool
+  default     = false
+}
+
+variable "communication_data_location" {
+  description = "Where the data of the communication and e-mail services is stored (for example Europe, France, Germany, United States). It cannot be changed afterwards."
+  type        = string
+  default     = "Europe"
+}
+
+variable "email_domain" {
+  description = "Custom sender domain, for example example.org. Empty uses an Azure managed domain. The DNS records that verify a custom domain are in the email_domain_verification_records output and are added at the domain provider by hand."
+  type        = string
+  default     = ""
+}
+
+variable "email_sender_usernames" {
+  description = "Sender addresses on the custom domain, as username => display name, for example {\"noreply\" = \"No reply\"}. Ignored for an Azure managed domain."
+  type        = map(string)
+  default     = {}
+}
+
+variable "email_domain_verified" {
+  description = "A custom e-mail domain is linked to the communication service only once its DNS records are verified. The pipeline sets this from the verification state of the domain; set it by hand only if you run Terraform yourself. Ignored for an Azure managed domain, which is linked at once."
+  type        = bool
+  default     = false
+}
+
+variable "translator_enabled" {
+  description = "Create and manage an Azure AI Translator service (text translation) named <prefix>-translator. An existing one with that name is adopted into the state, and its pricing tier is brought to translator_sku. Normally set through the TRANSLATOR_ENABLED repository variable (TF_VAR_translator_enabled)."
+  type        = bool
+  default     = false
+}
+
+variable "translator_sku" {
+  description = "Pricing tier of the Translator service: F0 is free (a monthly allowance, refused beyond it, never billed), S1 is paid per character."
+  type        = string
+  default     = "F0"
+
+  validation {
+    condition     = contains(["F0", "S1"], var.translator_sku)
+    error_message = "translator_sku must be F0 or S1."
+  }
+}
+
+variable "translator_daily_characters_alert" {
+  description = "Characters translated in a day above which an alert is sent through the action group. 0 disables the alert."
+  type        = number
+  default     = 100000
+}
+
+# Set by the pipeline, not by hand: which of the services above already exist in
+# Azure and are not yet in the state, so the plan imports them instead of
+# creating them. See scripts/adopt-existing.sh.
+variable "adopt_communication_service" {
+  description = "Pipeline-set: import the existing communication service."
+  type        = bool
+  default     = false
+}
+
+variable "adopt_email_service" {
+  description = "Pipeline-set: import the existing e-mail service."
+  type        = bool
+  default     = false
+}
+
+variable "adopt_email_domain" {
+  description = "Pipeline-set: import the existing sender domain."
+  type        = bool
+  default     = false
+}
+
+variable "adopt_email_senders" {
+  description = "Pipeline-set: usernames of the existing sender addresses to import."
+  type        = set(string)
+  default     = []
+}
+
+variable "adopt_domain_association" {
+  description = "Pipeline-set: import the existing association between the communication service and the domain."
+  type        = bool
+  default     = false
+}
+
+variable "adopt_translator" {
+  description = "Pipeline-set: import the existing Translator service."
+  type        = bool
+  default     = false
+}
+
 variable "alert_email" {
   description = "Optional extra email address notified by alerts, in addition to the subscription Owners."
   type        = string

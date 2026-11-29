@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.7.0"
 
   # Remote state on Azure Storage. The concrete settings (resource group,
   # storage account, container, key) are injected at init time by the

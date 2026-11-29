@@ -41,6 +41,12 @@ variable "key_vault_id" {
   type        = string
 }
 
+variable "communication_logs_enabled" {
+  description = "Route the e-mail logs of the communication service. A flag known at plan time, because the service itself may not exist yet and its ID is not."
+  type        = bool
+  default     = false
+}
+
 variable "communication_service_id" {
   description = "Optional resource ID of an Azure Communication Services resource whose e-mail send and delivery-status logs are routed to the workspace. Empty disables it."
   type        = string
@@ -74,4 +80,22 @@ variable "automation_account_id" {
   description = "Resource ID of the Automation Account, or null when it does not exist."
   type        = string
   default     = null
+}
+
+variable "translator_alert_enabled" {
+  description = "Create the Translator alert. A flag known at plan time, because the service itself may not exist yet and its ID is not."
+  type        = bool
+  default     = false
+}
+
+variable "translator_id" {
+  description = "Resource ID of the Azure AI Translator service the alert watches (used when translator_alert_enabled is true)."
+  type        = string
+  default     = ""
+}
+
+variable "translator_daily_characters_alert" {
+  description = "Characters translated in a day above which the Translator alert fires. 0 disables it."
+  type        = number
+  default     = 100000
 }

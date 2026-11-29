@@ -45,3 +45,25 @@ output "storage_account_key" {
   sensitive   = true
   value       = module.storage.primary_access_key
 }
+
+output "communication_connection_string" {
+  description = "Connection string of the communication service (null when communication_enabled = false)."
+  sensitive   = true
+  value       = var.communication_enabled ? module.communication[0].connection_string : null
+}
+
+output "email_domain_verification_records" {
+  description = "DNS records that verify a custom e-mail sender domain (null when communication_enabled = false; empty for an Azure managed domain)."
+  value       = var.communication_enabled ? module.communication[0].domain_verification_records : null
+}
+
+output "translator_key" {
+  description = "Primary key of the Translator service (null when translator_enabled = false)."
+  sensitive   = true
+  value       = var.translator_enabled ? module.translator[0].key : null
+}
+
+output "translator_region" {
+  description = "Region of the Translator service (null when translator_enabled = false)."
+  value       = var.translator_enabled ? module.translator[0].region : null
+}

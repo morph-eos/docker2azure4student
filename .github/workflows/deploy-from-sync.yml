@@ -60,6 +60,16 @@ jobs:
       TF_IN_AUTOMATION: 'true'
       # Optional repository variable: the resource ID of the Azure Communication Services resource whose e-mail logs go to the workspace.
       TF_VAR_communication_service_id: ${{ vars.COMMUNICATION_SERVICE_ID }}
+      # Optional services (see the README): e-mail through Azure Communication Services and text translation through Azure AI Translator.
+      # Repository variables; a template version that does not declare them ignores them.
+      TF_VAR_communication_enabled: ${{ vars.COMMUNICATION_ENABLED || 'false' }}
+      TF_VAR_communication_data_location: ${{ vars.COMMUNICATION_DATA_LOCATION || 'Europe' }}
+      TF_VAR_email_domain: ${{ vars.EMAIL_DOMAIN }}
+      TF_VAR_email_sender_usernames: ${{ vars.EMAIL_SENDER_USERNAMES || '{}' }}
+      TF_VAR_translator_enabled: ${{ vars.TRANSLATOR_ENABLED || 'false' }}
+      TF_VAR_translator_sku: ${{ vars.TRANSLATOR_SKU || 'F0' }}
+      TF_VAR_translator_daily_characters_alert: ${{ vars.TRANSLATOR_DAILY_CHARACTERS_ALERT || '100000' }}
+      ALLOW_OPTIONAL_SERVICE_DESTROY: ${{ vars.ALLOW_OPTIONAL_SERVICE_DESTROY || 'false' }}
       TERRAFORM_WORKING_DIR: '.'
       CONTAINER_SERVICE_NAME: 'app-service'
       CONTAINER_HTTP_PORT: '80'
@@ -476,9 +486,35 @@ jobs:
 
           echo "OK: Import phase completed"
 
+      # Which optional services already exist in Azure and are not in the state yet: the plan imports them (import blocks) instead of creating them again.
+      # It only reads; the state is written by the apply, so a preview changes nothing.
+      - name: Detect existing optional services
+        working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
+        run: bash scripts/adopt-existing.sh
+
       - name: Terraform plan
         working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
         run: terraform plan -input=false -out=tfplan
+
+      # An optional service holds live things (the e-mail domain, the connection string, the key): a plan that destroys or replaces one is refused.
+      - name: Refuse a plan that destroys an optional service
+        working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          # Inline, not a script of the checked-out template: a rollback to an older template version must still be guarded.
+          doomed="$(terraform show -json tfplan | jq -r '[.resource_changes[] | select(.address | test("^module\\.(communication|translator)\\[")) | select(.change.actions | index("delete")) | .address] | .[]')"
+          if [[ -z "$doomed" ]]; then
+            echo "The plan destroys no optional service."
+            exit 0
+          fi
+          echo "The plan would destroy or replace:" >&2
+          printf '  %s\n' $doomed >&2
+          if [[ "${ALLOW_OPTIONAL_SERVICE_DESTROY:-false}" == "true" ]]; then
+            echo "ALLOW_OPTIONAL_SERVICE_DESTROY is true: continuing." >&2
+            exit 0
+          fi
+          echo "Refused. If it is intended, set the repository variable ALLOW_OPTIONAL_SERVICE_DESTROY to true for this run." >&2
+          exit 1
 
       # The binary plan holds the values in clear (secrets included); the text form masks them.
       - name: Render the plan as text
@@ -672,6 +708,29 @@ jobs:
           if [[ -n "$appi" ]]; then
             printf '::add-mask::%s\n' "$appi"
             printf 'APPLICATIONINSIGHTS_CONNECTION_STRING=%s\n' "$appi" >> app.env
+          fi
+          # Optional services created and managed by this template. Their lines replace
+          # any same-named line of the base environment, so a deployment that used to
+          # keep them by hand moves to the managed values without a duplicate.
+          if [[ "${TF_VAR_communication_enabled,,}" == "true" ]]; then
+            acs="$(terraform output -raw communication_connection_string 2>/dev/null || true)"
+            if [[ -n "$acs" ]]; then
+              printf '::add-mask::%s\n' "$acs"
+              sed -i '/^ACS_CONNECTION_STRING=/d' app.env
+              printf 'ACS_CONNECTION_STRING=%s\n' "$acs" >> app.env
+            fi
+          fi
+          if [[ "${TF_VAR_translator_enabled,,}" == "true" ]]; then
+            tkey="$(terraform output -raw translator_key 2>/dev/null || true)"
+            tregion="$(terraform output -raw translator_region 2>/dev/null || true)"
+            if [[ -n "$tkey" ]]; then
+              printf '::add-mask::%s\n' "$tkey"
+              sed -i -e '/^TRANSLATOR_KEY=/d' -e '/^TRANSLATOR_REGION=/d' app.env
+              {
+                printf 'TRANSLATOR_KEY=%s\n' "$tkey"
+                printf 'TRANSLATOR_REGION=%s\n' "$tregion"
+              } >> app.env
+            fi
           fi
 
       - name: Publish app env to Key Vault

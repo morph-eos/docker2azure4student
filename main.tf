@@ -135,7 +135,11 @@ module "monitoring" {
   vm_id               = module.compute.vm_id
   alert_email         = var.alert_email
 
-  communication_service_id = var.communication_service_id
+  communication_service_id          = local.communication_log_source_id
+  communication_logs_enabled        = var.communication_enabled || var.communication_service_id != ""
+  translator_alert_enabled          = var.translator_enabled
+  translator_id                     = var.translator_enabled ? module.translator[0].id : ""
+  translator_daily_characters_alert = var.translator_daily_characters_alert
 
   automation_enabled    = var.vm_schedule_enabled || var.db_backup_enabled || var.vm_snapshot_runbook_enabled || var.vm_snapshot_cleanup_enabled
   automation_account_id = module.automation.automation_account_id

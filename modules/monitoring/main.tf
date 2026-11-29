@@ -62,7 +62,7 @@ resource "azurerm_monitor_diagnostic_setting" "keyvault" {
 # per delivery status, to see what happened to a given message. Optional because
 # the resource is not part of this template.
 resource "azurerm_monitor_diagnostic_setting" "communication" {
-  count                      = var.communication_service_id == "" ? 0 : 1
+  count                      = var.communication_logs_enabled ? 1 : 0
   name                       = "to-law"
   target_resource_id         = var.communication_service_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id

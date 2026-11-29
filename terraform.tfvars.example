@@ -46,3 +46,14 @@ alert_email                  = ""
 
 # Optional: Azure Communication Services resource ID, to route its e-mail send and delivery-status logs to the Log Analytics workspace
 # communication_service_id   = "/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Communication/CommunicationServices/<name>"
+
+# Optional services. Off by default; when on, a resource that already exists under the expected name is adopted, a missing one is created.
+# E-mail through Azure Communication Services: <prefix>-cs, <prefix>-ms and the sender domain
+# communication_enabled       = true
+# communication_data_location = "Europe"          # cannot be changed afterwards
+# email_domain                = "example.org"     # empty: an Azure managed domain; a custom domain's DNS records are in the email_domain_verification_records output
+# email_sender_usernames      = { noreply = "No reply" }
+# Text translation through Azure AI Translator: <prefix>-translator
+# translator_enabled          = true
+# translator_sku              = "F0"              # F0 free (refuses beyond its monthly allowance), S1 paid per character
+# translator_daily_characters_alert = 100000      # characters per day that fire an alert; 0 turns it off

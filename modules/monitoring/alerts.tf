@@ -86,6 +86,34 @@ resource "azurerm_monitor_metric_alert" "automation_job_failed" {
   tags = merge(var.tags, { component = "monitoring" })
 }
 
+# Translator: characters translated in a day. The free tier refuses requests at
+# its monthly allowance and a paid one is billed per character, so a day far
+# above the usual volume is worth a look. Metric alerts cannot look at a month.
+resource "azurerm_monitor_metric_alert" "translator_characters" {
+  count               = var.translator_alert_enabled && var.translator_daily_characters_alert > 0 ? 1 : 0
+  name                = "${var.name_prefix}-translator-characters"
+  resource_group_name = var.resource_group_name
+  scopes              = [var.translator_id]
+  description         = "Translator: more than ${var.translator_daily_characters_alert} characters translated in a day."
+  severity            = 3
+  frequency           = "PT1H"
+  window_size         = "P1D"
+
+  criteria {
+    metric_namespace = "Microsoft.CognitiveServices/accounts"
+    metric_name      = "TextCharactersTranslated"
+    aggregation      = "Total"
+    operator         = "GreaterThan"
+    threshold        = var.translator_daily_characters_alert
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.ops.id
+  }
+
+  tags = merge(var.tags, { component = "monitoring" })
+}
+
 resource "azurerm_monitor_scheduled_query_rules_alert_v2" "log_cap" {
   for_each             = local.log_cap_alerts
   name                 = "${var.name_prefix}-law-cap-${each.key}"
