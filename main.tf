@@ -137,6 +137,7 @@ module "monitoring" {
   alert_email         = var.alert_email
 
   vm_cpu_alert_threshold_percent = var.vm_cpu_alert_threshold_percent
+  memory_alert_threshold_mb      = var.memory_alert_threshold_mb
 
   communication_service_id          = local.communication_log_source_id
   communication_logs_enabled        = var.communication_enabled || var.communication_service_id != ""
