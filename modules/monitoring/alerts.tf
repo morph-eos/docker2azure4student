@@ -153,6 +153,10 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "log_cap" {
   evaluation_frequency = each.value.frequency
   window_duration      = each.value.window
 
+  # The window slides over 24 hours, so on a day near the threshold every
+  # evaluation fires; one notification a day is enough.
+  mute_actions_after_alert_duration = "P1D"
+
   criteria {
     query                   = each.value.query
     time_aggregation_method = "Count"

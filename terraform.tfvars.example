@@ -30,6 +30,7 @@ allowed_admin_cidrs = [
 db_admin_username = "pgadmin"
 db_admin_password = "ChangeMe123!"
 db_zone           = "1"
+# db_log_connections = true                     # false stops PostgreSQL from logging every connection and disconnection
 db_backup_enabled  = true
 db_backup_time     = "20:30"
 db_backup_timezone = "Europe/Rome"

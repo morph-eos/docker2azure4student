@@ -55,6 +55,12 @@ variable "db_zone" {
   type        = string
 }
 
+variable "db_log_connections" {
+  description = "Keep Azure's default of logging every connection and disconnection. When false, both server parameters are set to off."
+  type        = bool
+  default     = true
+}
+
 variable "vm_public_ip_static" {
   description = "If true, a firewall rule for the VM public IP is created."
   type        = bool
