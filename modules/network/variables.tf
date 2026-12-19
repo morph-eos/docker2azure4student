@@ -40,3 +40,14 @@ variable "vm_public_ip_static" {
   type        = bool
   default     = false
 }
+
+variable "web_allowed_source_prefixes" {
+  description = "Source address ranges allowed to reach the VM on the HTTP and HTTPS ports. The default (a single \"*\") is open to the internet. Behind a proxy or CDN, list only its ranges so that the proxy cannot be bypassed by connecting to the VM directly."
+  type        = list(string)
+  default     = ["*"]
+
+  validation {
+    condition     = length(var.web_allowed_source_prefixes) > 0
+    error_message = "web_allowed_source_prefixes needs at least one entry; use [\"*\"] for the whole internet."
+  }
+}

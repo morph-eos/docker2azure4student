@@ -341,6 +341,17 @@ variable "allowed_admin_cidrs" {
   default     = []
 }
 
+variable "web_allowed_source_prefixes" {
+  description = "Source address ranges allowed to reach the VM on the HTTP and HTTPS ports. The default (a single \"*\") is open to the internet. Behind a proxy or CDN, list only its ranges so that the proxy cannot be bypassed by connecting to the VM directly."
+  type        = list(string)
+  default     = ["*"]
+
+  validation {
+    condition     = length(var.web_allowed_source_prefixes) > 0
+    error_message = "web_allowed_source_prefixes needs at least one entry; use [\"*\"] for the whole internet."
+  }
+}
+
 variable "blob_storage_enabled" {
   description = "If true, creates an Azure Storage Account for blob storage. The account name and primary key are exported as outputs and injected into the application environment as AZURE_ACCOUNT_NAME and AZURE_ACCOUNT_KEY."
   type        = bool

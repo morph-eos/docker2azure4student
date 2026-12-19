@@ -32,7 +32,8 @@ resource "azurerm_network_security_group" "vm" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = tostring(var.vm_http_port)
-    source_address_prefix      = "*"
+    source_address_prefix      = length(var.web_allowed_source_prefixes) == 1 ? var.web_allowed_source_prefixes[0] : null
+    source_address_prefixes    = length(var.web_allowed_source_prefixes) > 1 ? var.web_allowed_source_prefixes : null
     destination_address_prefix = "*"
   }
 
@@ -44,7 +45,8 @@ resource "azurerm_network_security_group" "vm" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = tostring(var.vm_https_port)
-    source_address_prefix      = "*"
+    source_address_prefix      = length(var.web_allowed_source_prefixes) == 1 ? var.web_allowed_source_prefixes[0] : null
+    source_address_prefixes    = length(var.web_allowed_source_prefixes) > 1 ? var.web_allowed_source_prefixes : null
     destination_address_prefix = "*"
   }
 
