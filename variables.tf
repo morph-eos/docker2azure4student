@@ -114,6 +114,12 @@ variable "adopt_translator" {
   default     = false
 }
 
+variable "vm_cpu_alert_threshold_percent" {
+  description = "Average VM CPU over 30 minutes above which an alert is sent through the action group. 0 disables the alert."
+  type        = number
+  default     = 80
+}
+
 variable "alert_email" {
   description = "Optional extra email address notified by alerts, in addition to the subscription Owners."
   type        = string

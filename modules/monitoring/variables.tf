@@ -70,6 +70,12 @@ variable "memory_alert_threshold_mb" {
   default     = 60
 }
 
+variable "vm_cpu_alert_threshold_percent" {
+  description = "The CPU alert fires when the VM's average CPU over 30 minutes is above this percentage. 0 disables the alert."
+  type        = number
+  default     = 80
+}
+
 variable "automation_enabled" {
   description = "Whether the Automation Account exists. Enables the failed-job alert."
   type        = bool

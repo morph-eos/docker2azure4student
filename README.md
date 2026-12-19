@@ -80,6 +80,7 @@ Telemetry and resource logs land in a single Log Analytics workspace, with cost 
 
 Further alerts, all through the same action group:
 
+- **VM CPU**: the average above `vm_cpu_alert_threshold_percent` (default `80`) for 30 minutes; `0` turns it off. In a deployment through the caller workflows, set the repository variable `VM_CPU_ALERT_THRESHOLD_PERCENT`. Choose the number from what the VM does when nothing is wrong: the metric `Percentage CPU` over a normal week (`az monitor metrics list`) shows the baseline, and a threshold a few times above it also catches a load that builds up slowly, not only a machine that is already saturated. A metric alert rule on a platform metric is one monitored time series: confirm the price in the Azure portal.
 - **Database**: storage above 85% and CPU above 90% for 30 minutes.
 - **Log Analytics daily cap**: 80% of it reached in the last 24 hours (see above).
 - **Automation jobs**: any runbook job `Failed` or `Suspended` (only when the Automation Account exists).
