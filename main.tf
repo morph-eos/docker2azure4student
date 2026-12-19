@@ -135,6 +135,8 @@ module "monitoring" {
   vm_id               = module.compute.vm_id
   alert_email         = var.alert_email
 
+  vm_cpu_alert_threshold_percent = var.vm_cpu_alert_threshold_percent
+
   communication_service_id          = local.communication_log_source_id
   communication_logs_enabled        = var.communication_enabled || var.communication_service_id != ""
   translator_alert_enabled          = var.translator_enabled

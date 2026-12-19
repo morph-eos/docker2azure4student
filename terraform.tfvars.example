@@ -43,6 +43,7 @@ blob_storage_enabled         = false
 
 # Optional: extra email for alerts (subscription Owners are always notified)
 alert_email                  = ""
+# vm_cpu_alert_threshold_percent = 80            # average VM CPU over 30 minutes that fires an alert; 0 turns it off
 
 # Optional: Azure Communication Services resource ID, to route its e-mail send and delivery-status logs to the Log Analytics workspace
 # communication_service_id   = "/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Communication/CommunicationServices/<name>"

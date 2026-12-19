@@ -55,6 +55,34 @@ resource "azurerm_monitor_metric_alert" "db" {
   tags = merge(var.tags, { component = "monitoring" })
 }
 
+# Sustained CPU on the VM host (no agent needed). A burstable size spends credits
+# while it runs above its baseline, so a long stretch at a high average is the
+# sign of load that is not going away by itself.
+resource "azurerm_monitor_metric_alert" "vm_cpu_high" {
+  count               = var.vm_cpu_alert_threshold_percent > 0 ? 1 : 0
+  name                = "${var.name_prefix}-vm-cpu-high"
+  resource_group_name = var.resource_group_name
+  scopes              = [var.vm_id]
+  description         = "VM CPU has averaged above ${var.vm_cpu_alert_threshold_percent}% for 30 minutes."
+  severity            = 2
+  frequency           = "PT5M"
+  window_size         = "PT30M"
+
+  criteria {
+    metric_namespace = "Microsoft.Compute/virtualMachines"
+    metric_name      = "Percentage CPU"
+    aggregation      = "Average"
+    operator         = "GreaterThan"
+    threshold        = var.vm_cpu_alert_threshold_percent
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.ops.id
+  }
+
+  tags = merge(var.tags, { component = "monitoring" })
+}
+
 resource "azurerm_monitor_metric_alert" "automation_job_failed" {
   count               = var.automation_enabled ? 1 : 0
   name                = "${var.name_prefix}-automation-job-failed"

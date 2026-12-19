@@ -73,6 +73,7 @@ env:
   TF_VAR_translator_enabled: ${{ vars.TRANSLATOR_ENABLED || 'false' }}
   TF_VAR_translator_sku: ${{ vars.TRANSLATOR_SKU || 'F0' }}
   TF_VAR_translator_daily_characters_alert: ${{ vars.TRANSLATOR_DAILY_CHARACTERS_ALERT || '100000' }}
+  TF_VAR_vm_cpu_alert_threshold_percent: ${{ vars.VM_CPU_ALERT_THRESHOLD_PERCENT || '80' }}
   ALLOW_OPTIONAL_SERVICE_DESTROY: ${{ vars.ALLOW_OPTIONAL_SERVICE_DESTROY || 'false' }}
   TERRAFORM_WORKING_DIR: '.'
   CONTAINER_SERVICE_NAME: 'app-service'
