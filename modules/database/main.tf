@@ -26,6 +26,17 @@ resource "azurerm_postgresql_flexible_server" "db" {
   tags = merge(var.tags, { component = "database" })
 }
 
+# Azure logs every connection and disconnection by default: three to four lines
+# each, most of them from its own management and health sessions. The two
+# parameters are dynamic, so changing them does not restart the server. A failed
+# sign-in is logged whatever their value.
+resource "azurerm_postgresql_flexible_server_configuration" "connection_logs" {
+  for_each  = var.db_log_connections ? toset([]) : toset(["log_connections", "log_disconnections"])
+  name      = each.key
+  server_id = azurerm_postgresql_flexible_server.db.id
+  value     = "off"
+}
+
 resource "azurerm_postgresql_flexible_server_database" "app_db" {
   name      = "postgres"
   server_id = azurerm_postgresql_flexible_server.db.id

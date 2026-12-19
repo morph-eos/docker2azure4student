@@ -264,6 +264,12 @@ variable "db_backup_retention_days" {
   default     = 7
 }
 
+variable "db_log_connections" {
+  description = "Whether PostgreSQL logs every connection and disconnection (Azure's default). False sets log_connections and log_disconnections to off, which removes most of the database log volume."
+  type        = bool
+  default     = true
+}
+
 variable "db_zone" {
   description = "Availability zone used by the PostgreSQL flexible server."
   type        = string

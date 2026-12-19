@@ -44,6 +44,7 @@ module "database" {
   db_auto_grow_enabled     = var.db_auto_grow_enabled
   db_backup_retention_days = var.db_backup_retention_days
   db_zone                  = var.db_zone
+  db_log_connections       = var.db_log_connections
   vm_public_ip_static      = var.vm_public_ip_static
   vm_public_ip_address     = module.network.public_ip_address
 }
