@@ -10,7 +10,7 @@ Everything lives in a single resource group whose name is derived from `environm
 
 | Module | Resources |
 | --- | --- |
-| **network** | /16 virtual network with one VM subnet, NSG (HTTP/HTTPS open, SSH limited to `allowed_admin_cidrs`), a static Standard-SKU public IP, and the VM NIC. |
+| **network** | /16 virtual network with one VM subnet, NSG (HTTP/HTTPS open to the internet unless `web_allowed_source_prefixes` narrows it, SSH limited to `allowed_admin_cidrs`), a static Standard-SKU public IP, and the VM NIC. |
 | **compute** | Ubuntu 24.04 LTS VM (`vm_image`, changeable; see *Upgrading the VM's operating system* in [USING.md](USING.md)) with a 64 GB Premium SSD OS disk, SSH-key auth only, and a **system-assigned managed identity**. |
 | **database** | PostgreSQL Flexible Server (Burstable B1ms, 32 GB, auto-grow off by default to stay in the free tier) and the default `postgres` database. The endpoint is public but **firewalled to the VM's static public IP only**. |
 | **storage** | Optional Azure Storage Account for blobs (`blob_storage_enabled`), Standard LRS, TLS 1.2 only, public access disabled, with **blob versioning and 7-day soft delete** for recoverability. |
@@ -43,7 +43,7 @@ Two services are off by default and are switched on by a variable. When one is o
 
 ## Network security
 
-- The VM exposes only HTTP/HTTPS publicly; SSH is restricted to `allowed_admin_cidrs` and the pipeline opens a temporary, run-scoped SSH rule that is always removed afterwards.
+- The VM exposes only HTTP/HTTPS publicly; behind a proxy or CDN, set `web_allowed_source_prefixes` (the repository variable `WEB_ALLOWED_SOURCE_PREFIXES`, a JSON list such as `["173.245.48.0/20", "103.21.244.0/22"]`) to the provider's ranges so that the VM answers only the proxy and the proxy cannot be bypassed. Set it only once the proxy is serving the domain: until then the VM would refuse every visitor. Certificate renewal over HTTP keeps working while the proxy forwards the validation request. SSH is restricted to `allowed_admin_cidrs` and the pipeline opens a temporary, run-scoped SSH rule that is always removed afterwards.
 - **PostgreSQL** keeps a public endpoint but is firewalled to a **single IP — the VM's static public IP**. The default `vm_public_ip_static = true` guarantees that IP is stable across VM stop/start, so the allow-list rule stays valid. (A full private endpoint / VNet-integrated server is intentionally not used: on a Flexible Server the networking model is fixed at creation and switching it is a destructive, data-migrating operation.)
 
 ## Authentication (secretless / OIDC)

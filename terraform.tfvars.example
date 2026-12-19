@@ -45,6 +45,7 @@ blob_storage_enabled         = false
 # Optional: extra email for alerts (subscription Owners are always notified)
 alert_email                  = ""
 # vm_cpu_alert_threshold_percent = 80            # average VM CPU over 30 minutes that fires an alert; 0 turns it off
+# web_allowed_source_prefixes    = ["*"]        # source ranges allowed on HTTP/HTTPS; behind a proxy, only its ranges
 # memory_alert_threshold_mb      = 60            # average available memory over 15 minutes below which an alert fires
 
 # Optional: Azure Communication Services resource ID, to route its e-mail send and delivery-status logs to the Log Analytics workspace

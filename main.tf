@@ -16,6 +16,8 @@ module "network" {
   vm_https_port       = var.vm_https_port
   allowed_admin_cidrs = var.allowed_admin_cidrs
   vm_public_ip_static = var.vm_public_ip_static
+
+  web_allowed_source_prefixes = var.web_allowed_source_prefixes
 }
 
 module "compute" {
