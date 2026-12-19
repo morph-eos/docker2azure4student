@@ -120,6 +120,17 @@ variable "vm_cpu_alert_threshold_percent" {
   default     = 80
 }
 
+variable "memory_alert_threshold_mb" {
+  description = "The memory alert fires when the VM's average available memory over 15 minutes drops below this many MB. The default only catches a machine that is already out of memory: pick a value from the metric's baseline (README, Alerts)."
+  type        = number
+  default     = 60
+
+  validation {
+    condition     = var.memory_alert_threshold_mb > 0
+    error_message = "memory_alert_threshold_mb must be above 0."
+  }
+}
+
 variable "alert_email" {
   description = "Optional extra email address notified by alerts, in addition to the subscription Owners."
   type        = string
