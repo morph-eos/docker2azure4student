@@ -15,3 +15,18 @@ resource "azurerm_role_assignment" "vm_cost_management_reader" {
   role_definition_name = "Cost Management Reader"
   principal_id         = module.compute.vm_principal_id
 }
+
+# Set by the pipeline (scripts/adopt-vm-roles.sh), not by hand: the ID of a role
+# that already exists in Azure and is not yet in the state, so the plan imports
+# it instead of creating it again.
+import {
+  for_each = var.adopt_vm_monitoring_reader_id != "" ? toset(["adopt"]) : toset([])
+  to       = azurerm_role_assignment.vm_monitoring_reader[0]
+  id       = var.adopt_vm_monitoring_reader_id
+}
+
+import {
+  for_each = var.adopt_vm_cost_management_reader_id != "" ? toset(["adopt"]) : toset([])
+  to       = azurerm_role_assignment.vm_cost_management_reader[0]
+  id       = var.adopt_vm_cost_management_reader_id
+}

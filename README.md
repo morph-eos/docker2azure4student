@@ -104,7 +104,7 @@ az role assignment create --assignee <deploy-identity-client-id> \
 
 The two GUIDs are the built-in definitions of Monitoring Reader and Cost Management Reader. Preview the change first with the rollback workflow (`target: terraform`, `apply` off): the plan shows two role assignments to add and nothing else. Turning the variable off again removes both.
 
-If the two roles were already given by hand (`az role assignment create` for the VM identity), do not turn the variable on before importing them: Terraform would try to create assignments that exist and stop with an error. While the variable stays off Terraform ignores them, so a deployment that granted the roles by hand needs nothing else. To hand them over to Terraform later, import `azurerm_role_assignment.vm_monitoring_reader[0]` and `azurerm_role_assignment.vm_cost_management_reader[0]` into the state with the ID of each assignment (`az role assignment list --assignee <vm-principal-id> --all --query "[].id"`), then turn the variable on.
+If the two roles were already given by hand (`az role assignment create` for the VM identity), turning the variable on is still safe: the step *Detect existing VM roles* (`scripts/adopt-vm-roles.sh`) finds the existing assignments, and the plan imports them (`import` blocks) instead of creating them again. It only reads; the state is written by the apply, so a preview shows two imports and no change in Azure. While the variable stays off, Terraform ignores the roles.
 
 ### Keeping the workspace under the cap
 
@@ -267,6 +267,7 @@ Refer to `AUTOMATION.md` for the full automation playbook, including required se
 ├── .github/workflows/     # pr-validation.yml, security-scan.yml (own checks); deploy-from-sync.yml, rollback.yml (reusable, called by your repository)
 ├── examples/              # the two caller workflows to copy into your private repository
 ├── scripts/tfvars_meta.py # Utility used by CI to read tfvars metadata
+├── scripts/adopt-vm-roles.sh # Finds VM roles that exist in Azure but not in the state, so the plan imports them
 ├── scripts/vm-prepare-host.sh # Idempotent VM prep: swap file, persistent journald
 ├── .trivyignore           # Accepted security-scan baseline
 ├── terraform.tfvars.example

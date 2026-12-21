@@ -497,6 +497,11 @@ jobs:
         working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
         run: bash scripts/adopt-existing.sh
 
+      # The read-only roles of the VM identity, when they were given by hand before the switch: imported, not created again.
+      - name: Detect existing VM roles
+        working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
+        run: bash scripts/adopt-vm-roles.sh
+
       - name: Terraform plan
         working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
         run: terraform plan -input=false -out=tfplan
