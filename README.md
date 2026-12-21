@@ -104,6 +104,8 @@ az role assignment create --assignee <deploy-identity-client-id> \
 
 The two GUIDs are the built-in definitions of Monitoring Reader and Cost Management Reader. Preview the change first with the rollback workflow (`target: terraform`, `apply` off): the plan shows two role assignments to add and nothing else. Turning the variable off again removes both.
 
+If the two roles were already given by hand (`az role assignment create` for the VM identity), do not turn the variable on before importing them: Terraform would try to create assignments that exist and stop with an error. While the variable stays off Terraform ignores them, so a deployment that granted the roles by hand needs nothing else. To hand them over to Terraform later, import `azurerm_role_assignment.vm_monitoring_reader[0]` and `azurerm_role_assignment.vm_cost_management_reader[0]` into the state with the ID of each assignment (`az role assignment list --assignee <vm-principal-id> --all --query "[].id"`), then turn the variable on.
+
 ### Keeping the workspace under the cap
 
 On a small deployment most of the volume is the PostgreSQL server log. Azure turns on `log_connections` and `log_disconnections`, which write 3 to 4 lines per connection; most connections are Azure's own management and health sessions (user `azuresu`, thousands a day), not the application's. See what fills the workspace:
