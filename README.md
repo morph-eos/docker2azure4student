@@ -88,6 +88,22 @@ Further alerts, all through the same action group:
 
 The VM's disk usage has no host metric, so it is not alerted on.
 
+### Read access for the application's own figures
+
+With `vm_metrics_roles_enabled = true` (in a deployment through the caller workflows, the repository variable `VM_METRICS_ROLES_ENABLED` set to `true`) the VM's managed identity gets two read-only roles: **Monitoring Reader** on the resource group (the Azure Monitor metrics of the VM and the database) and **Cost Management Reader** on the subscription (costs). An application on the VM can then report on its own infrastructure with the identity's token, without a stored key. It is off by default.
+
+Creating a role assignment is more than *Contributor* may do, so the deploy identity needs one more role before the switch is turned on. The narrow one is *Role Based Access Control Administrator* on the subscription with a condition that allows only these two roles (replace the placeholders):
+
+```bash
+az role assignment create --assignee <deploy-identity-client-id> \
+  --role "Role Based Access Control Administrator" \
+  --scope /subscriptions/<subscription-id> \
+  --condition-version 2.0 \
+  --condition "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {43d0d8ad-25c7-4714-9337-8ba259a9fe05, 72fafb9e-0641-4937-9268-a91bfd8191a3})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {43d0d8ad-25c7-4714-9337-8ba259a9fe05, 72fafb9e-0641-4937-9268-a91bfd8191a3}))"
+```
+
+The two GUIDs are the built-in definitions of Monitoring Reader and Cost Management Reader. Preview the change first with the rollback workflow (`target: terraform`, `apply` off): the plan shows two role assignments to add and nothing else. Turning the variable off again removes both.
+
 ### Keeping the workspace under the cap
 
 On a small deployment most of the volume is the PostgreSQL server log. Azure turns on `log_connections` and `log_disconnections`, which write 3 to 4 lines per connection; most connections are Azure's own management and health sessions (user `azuresu`, thousands a day), not the application's. See what fills the workspace:
@@ -241,6 +257,7 @@ Refer to `AUTOMATION.md` for the full automation playbook, including required se
 ├── main.tf                # Root module: resource group + module wiring + Key Vault secrets
 ├── variables.tf           # Input variables with defaults and docs
 ├── locals.tf              # Naming helpers
+├── roles.tf               # Optional read-only roles of the VM identity (vm_metrics_roles_enabled)
 ├── outputs.tf             # Connection details for operators and CI
 ├── moved.tf               # State `moved` blocks mapping resources to their module addresses
 ├── providers.tf / versions.tf  # Providers + remote azurerm backend declaration
