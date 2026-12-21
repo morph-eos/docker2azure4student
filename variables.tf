@@ -352,6 +352,12 @@ variable "web_allowed_source_prefixes" {
   }
 }
 
+variable "vm_metrics_roles_enabled" {
+  description = "If true, gives the VM's managed identity read-only access to the deployment's own figures: Monitoring Reader on the resource group (Azure Monitor metrics) and Cost Management Reader on the subscription (costs). An application running on the VM can then report on its own infrastructure without a stored key. Off by default; turning it on needs a deploy identity allowed to create these two role assignments (README, Observability)."
+  type        = bool
+  default     = false
+}
+
 variable "blob_storage_enabled" {
   description = "If true, creates an Azure Storage Account for blob storage. The account name and primary key are exported as outputs and injected into the application environment as AZURE_ACCOUNT_NAME and AZURE_ACCOUNT_KEY."
   type        = bool
