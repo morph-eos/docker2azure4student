@@ -114,6 +114,18 @@ variable "adopt_translator" {
   default     = false
 }
 
+variable "adopt_vm_monitoring_reader_id" {
+  description = "Pipeline-set: ID of the existing Monitoring Reader assignment of the VM identity, to import."
+  type        = string
+  default     = ""
+}
+
+variable "adopt_vm_cost_management_reader_id" {
+  description = "Pipeline-set: ID of the existing Cost Management Reader assignment of the VM identity, to import."
+  type        = string
+  default     = ""
+}
+
 variable "vm_cpu_alert_threshold_percent" {
   description = "Average VM CPU over 30 minutes above which an alert is sent through the action group. 0 disables the alert."
   type        = number

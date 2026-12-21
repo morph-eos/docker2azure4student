@@ -409,6 +409,11 @@ jobs:
         working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
         run: if [[ -f scripts/adopt-existing.sh ]]; then bash scripts/adopt-existing.sh; else echo 'This template version has no optional services.'; fi
 
+      # The read-only roles of the VM identity, when they were given by hand before the switch: imported, not created again.
+      - name: Detect existing VM roles
+        working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
+        run: if [[ -f scripts/adopt-vm-roles.sh ]]; then bash scripts/adopt-vm-roles.sh; else echo 'This template version has no VM roles.'; fi
+
       - name: Terraform plan (rollback to ${{ inputs.git_ref }})
         working-directory: ${{ env.TERRAFORM_WORKING_DIR }}
         run: terraform plan -input=false -out=tfplan
