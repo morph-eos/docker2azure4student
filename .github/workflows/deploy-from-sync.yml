@@ -870,6 +870,9 @@ jobs:
             set -euo pipefail
             sudo mkdir -p /etc/letsencrypt
             sudo docker login ${REGISTRY_LOGIN_SERVER} -u '${CONTAINER_REGISTRY_USERNAME}' --password-stdin
+            # Keeps only the running image, which becomes the previous one once the new
+            # container replaces it, so the disk holds two images at most.
+            sudo docker image prune -a -f || true
             pull_ok=0
             for i in 1 2 3 4 5; do
               if sudo docker pull ${IMAGE_URI}; then
