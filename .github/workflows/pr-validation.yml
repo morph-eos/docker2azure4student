@@ -27,7 +27,7 @@ jobs:
 
       - name: Azure login
         if: ${{ vars.AZURE_PLAN_CLIENT_ID != '' || vars.AZURE_CLIENT_ID != '' }}
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3
         with:
           # A read-only identity for the plan (AZURE_PLAN_CLIENT_ID), so a pull request never holds the deploy identity.
           client-id: ${{ vars.AZURE_PLAN_CLIENT_ID || vars.AZURE_CLIENT_ID }}
